@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.1] - 2026-12-03
+
 ### Security
 - The two API routes that update a queued notice (`/api/v1/contrib/messagebee/message/{message_id}/status` and `/content`) now require a logged in API user with the "Define notices" (`tools` / `edit_notices`) permission. Until now anyone who could reach the API could change the status, subject and content of any notice in the message queue without logging in.
 
@@ -37,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial commit!
 
-[Unreleased]: https://github.com/bywatersolutions/koha-plugin-message-bee/compare/v4.2.0...HEAD
+[Unreleased]: https://github.com/bywatersolutions/koha-plugin-message-bee/compare/v4.2.1...HEAD
+[4.2.1]: https://github.com/bywatersolutions/koha-plugin-message-bee/compare/v4.2.0...v4.2.1
 [4.2.0]: https://github.com/bywatersolutions/koha-plugin-message-bee/compare/v4.1.4...v4.2.0
 [4.1.4]: https://github.com/bywatersolutions/koha-plugin-message-bee/compare/v4.1.3...v4.1.4
