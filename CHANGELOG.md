@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- The two API routes that update a queued notice (`/api/v1/contrib/messagebee/message/{message_id}/status` and `/content`) now require a logged in API user with the "Define notices" (`tools` / `edit_notices`) permission. Until now anyone who could reach the API could change the status, subject and content of any notice in the message queue without logging in.
+
 ## [4.2.0] - 2026-11-16
 
 ### Added
