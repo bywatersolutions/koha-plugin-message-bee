@@ -387,6 +387,11 @@ subtest 'non-ASCII content is sent and unparseable YAML is marked failed' => sub
         wide    => "messagebee: yes\nfoo: bar\n\n#Title:\x{14c}kami \x{6771}\x{4eac} /\n",
         invalid => "messagebee: yes\nfoo: [unclosed\n",
     );
+
+    # "\x{e9}" alone is stored as a single native byte, which DBD::mysql would
+    # send as-is (invalid UTF-8). Upgrade so every value is a character string,
+    # as it would be when read back from the database.
+    utf8::upgrade($_) for values %content;
     my %msg = map {
         $_ => $builder->build_object(
             {
