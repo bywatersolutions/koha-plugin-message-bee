@@ -17,7 +17,7 @@
 
 use Modern::Perl;
 
-use Test::More tests => 27;
+use Test::More tests => 28;
 use Test::MockModule;
 
 use File::Slurp qw( read_file write_file );
@@ -367,6 +367,50 @@ subtest 'mixed batch with one immediate message fires async upload for the whole
 
     my @pending = glob("$archive_dir/pending/*.json");
     is( scalar @pending, 1, 'a single combined payload was queued' );
+
+    $schema->storage->txn_rollback;
+};
+
+subtest 'non-ASCII content is sent and unparseable YAML is marked failed' => sub {
+    plan tests => 5;
+    $schema->storage->txn_begin;
+
+    my $archive_dir = tempdir( CLEANUP => 1 );
+    my $plugin      = _new_plugin( archive_dir => $archive_dir );
+
+    no warnings 'redefine';
+    local *Koha::Plugin::Com::ByWaterSolutions::MessageBee::_upload_pending = sub { };
+    local *Koha::Plugin::Com::ByWaterSolutions::MessageBee::_async_upload   = sub { };
+
+    my %content = (
+        latin1  => "messagebee: yes\nfoo: bar\n\n#Title:The Pumpkin Spice Caf\x{e9} /\n",
+        wide    => "messagebee: yes\nfoo: bar\n\n#Title:\x{14c}kami \x{6771}\x{4eac} /\n",
+        invalid => "messagebee: yes\nfoo: [unclosed\n",
+    );
+    my %msg = map {
+        $_ => $builder->build_object(
+            {
+                class => 'Koha::Notice::Messages',
+                value => {
+                    status                 => 'pending',
+                    content                => $content{$_},
+                    message_transport_type => 'email',
+                    letter_code            => 'MBTEST',
+                },
+            }
+        )
+    } keys %content;
+
+    local $0 = '/some/cgi-script.pl';
+    $plugin->before_send_messages( { type => ['email'], letter_code => ['MBTEST'] } );
+
+    $_->discard_changes for values %msg;
+
+    is( $msg{latin1}->status,  'sent',   'message with a Latin-1 range character is sent' );
+    is( $msg{wide}->status,    'sent',   'message with characters above Latin-1 is sent' );
+    is( $msg{invalid}->status, 'failed', 'message with unparseable YAML is marked failed' );
+    like( $msg{invalid}->failure_code, qr/^YAML PARSE ERROR: /, 'failure code records the YAML error' );
+    unlike( $msg{invalid}->failure_code, qr/\n/, 'failure code is a single line' );
 
     $schema->storage->txn_rollback;
 };
