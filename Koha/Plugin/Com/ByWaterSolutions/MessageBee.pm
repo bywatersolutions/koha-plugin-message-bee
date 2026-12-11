@@ -26,6 +26,7 @@ use Koha::Recalls;
 use Koha::Suggestions;
 
 use Data::Dumper;
+use Encode qw(encode);
 use DateTime;
 use File::Path  qw(make_path);
 use File::Path  qw(make_path);
@@ -364,11 +365,27 @@ sub before_send_messages {
 
                 my @yaml;
                 try {
-                    @yaml = Load $content;
+                    # YAML::XS expects UTF-8 encoded bytes, but the message content
+                    # comes back from the database as decoded characters. Without
+                    # encoding it first, any non-ASCII character (e.g. an accented
+                    # title in a #Title comment) makes Load die.
+                    @yaml = Load( encode( 'UTF-8', $content ) );
                 } catch {
-                    $is_cronjob && say "MSGBEE - LOADING YAML FAILED!:\n" . $m->content;
-                    $log->error("MSGBEE - LOADING YAML FAILED!:" . Data::Dumper::Dumper($m->content));
-                    @yaml = undef;
+                    # YAML::XS errors span several lines; collapse them to one
+                    ( my $error = $_ ) =~ s/\s+/ /g;
+                    $error =~ s/^\s+|\s+$//g;
+                    $is_cronjob && say "MSGBEE - LOADING YAML FAILED! ($error):\n" . $m->content;
+                    $log->error("MSGBEE - LOADING YAML FAILED! ($error):" . Data::Dumper::Dumper($m->content));
+                    # The message was already claimed with the 'deleted' status above,
+                    # so mark it failed rather than leaving it silently 'deleted'
+                    unless ($test_mode) {
+                        $m->status('failed');
+                        $m->failure_code("YAML PARSE ERROR: $error");
+                        $m->update();
+                    }
+                    $results->{failed}++;
+                    $info->{results}->{sent}->{failed}++;
+                    @yaml = ();
                 };
 
                 foreach my $yaml (@yaml) {
