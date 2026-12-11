@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.2] - 2026-12-11
+
 ### Fixed
 - Notices containing accented or other non-ASCII characters, such as a title like "The Pumpkin Spice Café", are now sent to MessageBee. Until now they were left in the message queue as deleted and never sent, with no failure recorded.
 - Notices whose YAML cannot be read are now marked as failed with a "YAML PARSE ERROR" failure code. Until now they were also left as deleted.
@@ -43,7 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial commit!
 
-[Unreleased]: https://github.com/bywatersolutions/koha-plugin-message-bee/compare/v4.2.1...HEAD
+[Unreleased]: https://github.com/bywatersolutions/koha-plugin-message-bee/compare/v4.2.2...HEAD
+[4.2.2]: https://github.com/bywatersolutions/koha-plugin-message-bee/compare/v4.2.1...v4.2.2
 [4.2.1]: https://github.com/bywatersolutions/koha-plugin-message-bee/compare/v4.2.0...v4.2.1
 [4.2.0]: https://github.com/bywatersolutions/koha-plugin-message-bee/compare/v4.1.4...v4.2.0
 [4.1.4]: https://github.com/bywatersolutions/koha-plugin-message-bee/compare/v4.1.3...v4.1.4
