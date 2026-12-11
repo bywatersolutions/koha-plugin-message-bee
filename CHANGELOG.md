@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Notices containing accented or other non-ASCII characters, such as a title like "The Pumpkin Spice Café", are now sent to MessageBee. Until now they were left in the message queue as deleted and never sent, with no failure recorded.
+- Notices whose YAML cannot be read are now marked as failed with a "YAML PARSE ERROR" failure code. Until now they were also left as deleted.
+
 ## [4.2.1] - 2026-12-03
 
 ### Security
